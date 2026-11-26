@@ -5,13 +5,13 @@
 ### Cluster SSH execution
 
 For tasks that use managed servers or Slurm, read and follow
-`agent-skills/cluster-ssh-execution/SKILL.md`. Keep Claude Code local; perform
+`~/.claude/skills/cluster-ssh-execution/SKILL.md`. Keep Claude Code local; perform
 remote work through one-shot SSH commands and the scheduler.
 
 ### Coding style
 
 For implementation, refactoring, or code review, read and follow
-`agent-skills/coding-style/SKILL.md`. Every code change passes `ruff format`, `ruff check`,
+`~/.claude/skills/coding-style/SKILL.md`. Every code change passes `ruff format`, `ruff check`,
 `pyrefly check`, and `pytest` in the project environment.
 
 ### Project scaffold
@@ -19,19 +19,19 @@ For implementation, refactoring, or code review, read and follow
 When starting a new project or repository, create the standard skeleton
 (src package with `main.py` and the `__main__` guard, configs, tests, scripts,
 docs, `.gitignore`, pyproject) and its conda or uv environment from the template: read and follow
-`agent-skills/project-scaffold/SKILL.md`. A new experiment inside a project is
+`~/.claude/skills/project-scaffold/SKILL.md`. A new experiment inside a project is
 a config, not a new skeleton.
 
 ### Experiment management
 
 For experiments, evaluations, ablations, baselines, result schemas, or
 experiment logs, read and follow
-`agent-skills/experiment-management/SKILL.md`.
+`~/.claude/skills/experiment-management/SKILL.md`.
 
 ### Proof of concept
 
 For prototypes, spikes, quick tests, or feasibility checks outside the main
-pipeline, read and follow `agent-skills/proof-of-concept/SKILL.md`. Each POC
+pipeline, read and follow `~/.claude/skills/proof-of-concept/SKILL.md`. Each POC
 lives in its own `poc/<YYMMDD>-<slug>/` folder, the main code never depends on
 it, and it ends by promotion into the main code or by an archive note.
 
@@ -39,30 +39,30 @@ it, and it ends by promotion into the main code or by an archive note.
 
 For federated algorithms, client/server training, data partitioning,
 aggregation, FL evaluation, or experiment tracking, read and follow
-`agent-skills/federated-learning/SKILL.md`. Apply the coding-style and
+`~/.claude/skills/federated-learning/SKILL.md`. Apply the coding-style and
 experiment-management skills alongside it when relevant.
 
 ### Scientific writing
 
 For drafting, revising, reviewing, or checking research manuscripts (claims
 and evidence, statistics, reporting checklists, citations, figures, LaTeX
-format), read and follow `agent-skills/scientific-writing/SKILL.md`.
+format), read and follow `~/.claude/skills/scientific-writing/SKILL.md`.
 
 ### Research code maps
 
 For changes to algorithms, stochastic state, control or data flow,
 configuration wiring, method contracts, aggregation, or trusted results, read
-and follow `agent-skills/research-code-maps/SKILL.md`.
+and follow `~/.claude/skills/research-code-maps/SKILL.md`.
 
 ### Handoff
 
 Before work, read the project's handoff log; before ending a session that
 changed code, data, jobs, or plans, append one entry. Read and follow
-`agent-skills/handoff/SKILL.md`.
+`~/.claude/skills/handoff/SKILL.md`.
 
 ### Research notes
 
-For dated research notes, read and follow `agent-skills/research-notes/SKILL.md`.
+For dated research notes, read and follow `~/.claude/skills/research-notes/SKILL.md`.
 Each note is a self-contained record in full sentences: what was done, why,
 how, and the raw results with their numbers. Links to files are supporting
 references only, never the content of a note.
@@ -73,22 +73,22 @@ On request, turn the handoff log and research notes into one self-contained
 Markdown or LaTeX document with tables and figures, in its own folder
 `docs/digests/<YYYYMMDD>-<slug>/` (`digest.md` or `digest.tex`, and `assets/`),
 with no references to internal files: read and
-follow `agent-skills/research-digest/SKILL.md`.
+follow `~/.claude/skills/research-digest/SKILL.md`.
 
 ### HTML research reports
 
 For HTML result pages and project briefings, read and follow
-`agent-skills/html-research-reports/SKILL.md`.
+`~/.claude/skills/html-research-reports/SKILL.md`.
 
 ### Agent collaboration
 
 To use Codex and Claude Code as independent reviewers of each other, read and
-follow `agent-skills/agents-collab/SKILL.md`.
+follow `~/.claude/skills/agents-collab/SKILL.md`.
 
 ### Writing standard (ASD-STE100)
 
 When a project asks for Simplified Technical English, read and follow
-`agent-skills/writing-skill/SKILL.md`. The skill is active only on explicit
+`~/.claude/skills/writing-skill/SKILL.md`. The skill is active only on explicit
 request.
 
 ## Project-specific instructions

@@ -14,7 +14,20 @@ for d in ~/agent-skills/agent-skills/*/; do
 done
 ```
 
-Update with `git -C ~/agent-skills pull`. The links make each skill available in every repository.
+Then load the skill index (when to use each skill) in every session:
+
+```bash
+grep -qxF '@~/agent-skills/CLAUDE.md' ~/.claude/CLAUDE.md 2>/dev/null \
+  || printf '\n@~/agent-skills/CLAUDE.md\n' >> ~/.claude/CLAUDE.md
+ln -sfn ~/agent-skills/AGENTS.md ~/.codex/AGENTS.md
+```
+
+Claude Code imports `CLAUDE.md` from the clone; Codex reads `AGENTS.md` through the link. Without
+this step the skills are installed, but the agents see only their one-line descriptions, not the
+rules for when to use them (for example, read the handoff log before work).
+
+Update with `git -C ~/agent-skills pull`. The links make each skill and the index available in every
+repository.
 
 ### Windows (Claude Code and Codex on Windows, from WSL)
 
@@ -27,9 +40,12 @@ for d in ~/agent-skills/agent-skills/*/; do
   rsync -a --delete "$d" "$W/.claude/skills/$n/"
   rsync -a --delete "$d" "$W/.codex/skills/$n/"
 done
+cp ~/agent-skills/CLAUDE.md "$W/.claude/agent-skills-index.md"
+cp ~/agent-skills/AGENTS.md "$W/.codex/AGENTS.md"
 ```
 
 The loop replaces only the folders of these skills; other skills (for example Codex `.system`) stay.
+Once, add the line `@~/.claude/agent-skills-index.md` to `$W/.claude/CLAUDE.md`.
 
 ## Use in a project
 
