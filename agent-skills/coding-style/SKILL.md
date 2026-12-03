@@ -205,6 +205,9 @@ asks.
 - Non-trivial core logic leaves one small deterministic test with **pytest**
   (`tests/test_<module>.py`). Document nondeterminism that cannot reasonably
   be removed. A failing or skipped test is reported, never hidden.
+- Never edit the tests to make them pass. Fix the code under test, or report
+  the failure; change a test only when the user asks or the test itself is
+  shown to be wrong, and say so in the reply.
 - Run **Ruff** on changed code (`ruff check`; apply `ruff check --fix` only to
   the changed files) and fix every finding. Use `# noqa: <code>` only with a
   reason in the same comment.
