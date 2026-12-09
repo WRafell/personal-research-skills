@@ -99,6 +99,8 @@ Include:
 - all CLI arguments or configuration values;
 - experiment ID;
 - device and relevant environment information;
+- for deep learning, confirmed project precision default and actual training
+  precision/autocast dtype/scaler mode; keep evaluation precision separate;
 - dataset, split, and sampling configuration;
 - model or backbone;
 - method and method-specific hyperparameters;

@@ -76,6 +76,12 @@ commands in type checking, formatting, linting, and provenance fingerprints.
    the project name), the Python version (default: 3.11), the machines that
    need the env (default: the workstation), the clusters, and the time zone.
    Ask only for what the user did not give; use `TBD` for the rest.
+   For a deep-learning project, establish the training precision default with
+   the user before the first run, unless already specified. Offer mixed
+   precision (BF16 where supported, otherwise scaled FP16), FP32, or another
+   mode; follow `coding-style`, "Establish Deep-Learning Precision Once".
+   Record the confirmed choice in AGENTS.md and experiment configs; do not ask
+   again for each experiment.
 3. Do not write into a folder that has files, except an empty git repository.
 4. Copy the template and fill the placeholders. Set `ENV_SETUP` and
    `ENV_SUMMARY` for the chosen tool only:

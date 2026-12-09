@@ -134,6 +134,24 @@ reason. MAY = permitted exception when the condition is true.
   passed into a trainer or used to select algorithm behavior.
 - No magic numbers or strings: extract them to named constants or config.
 
+## Establish Deep-Learning Precision Once
+
+- At the beginning of a deep-learning project, ask which training precision
+  to use unless the user or project instructions already specify it. Offer
+  mixed precision by default (BF16 where supported, otherwise FP16 with gradient
+  scaling), full FP32, or another explicit mode. Record the confirmed choice in
+  project instructions and experiment configs; reuse it without asking each run.
+- Honor an already-stated user choice immediately. Precision preferences do not
+  authorize changing historical results or a frozen reproduction protocol.
+- Use framework autocast/AMP for mixed precision, with FP32 model/optimizer
+  state and FP16 gradient scaling where applicable. Do not replace AMP by
+  casting the entire training model to a low-precision dtype. Keep numerically
+  sensitive operations in FP32 when necessary.
+- Check device support and finite loss/gradients on a representative batch.
+  Record the requested and actual precision, autocast dtype and scaler behavior.
+  Report unsupported settings rather than silently selecting a different mode.
+  Keep evaluation precision explicit; a training preference does not change it.
+
 ## Separate Infrastructure from Research Code
 
 - Keep Python modules, method implementations, and experiment configuration
@@ -216,16 +234,47 @@ reason. MAY = permitted exception when the condition is true.
 
 ## Tests and Static Checking (mandatory)
 
-Three checks gate every code change. Run them in the project environment (the
-project's conda env or uv `.venv`), on the workstation or a compute node, never
-on a login node:
+Validation is mandatory, but its scope follows the affected behavior and
+contracts. Run applicable checks in the project environment (the project's
+conda env or uv `.venv`), on the workstation or a compute node, never on a login
+node:
 
 ```bash
 ruff format <changed files>      # format
 ruff check <changed files>       # lint: bugs, unused names, imports, old syntax
 pyrefly check <changed files>    # types
-pytest                           # behavior (or the tests of the changed modules)
+pytest <affected tests>           # behavior and affected integration contracts
 ```
+
+### Select tests by impact
+
+- Before selecting tests, identify changed symbols, their callers and affected
+  data/control flow. When Graft is available, use a fresh graph and the relevant
+  `graft callers <symbol> --depth all` or `graft blast` result. For unindexed or
+  dynamic paths, inspect imports, config dispatch, registries and entry points
+  directly. Trace output consumers, including file/cache handoffs, even when
+  they are not direct callers. A missing graph edge is not evidence that a
+  dependency is safe.
+- During iteration, run tests for the changed behavior and affected consumer or
+  boundary contracts. An unchanged file can need testing when its inputs or
+  dependencies change; unrelated files do not need a rerun just for being in the
+  repository. Include dtype/shape, ordering, RNG, side effects, exceptions and
+  persisted state when relevant. Do not make downstream testing conditional only
+  on seeing a different output in a few examples.
+- Reuse passing evidence while the tested behavior, relevant dependencies,
+  configuration/data and environment remain unchanged. Prose-only documentation,
+  comment or formatting edits do not by themselves invalidate numerical tests;
+  check affected links, schemas, builds or syntax instead where applicable.
+- Run the full suite once for a completed change when shared interfaces, imports,
+  packaging, dependencies or broad refactors affect many consumers, when impact
+  is uncertain, or when CI/project rules require it. Do not rerun it after every
+  small edit. Repeat only the checks invalidated by a new semantic change,
+  failure or unresolved concern. A full suite is not automatically required for
+  every narrow change or every commit.
+- State the selected scope, the contract/risk it covers, and the result or reused
+  evidence in the handoff or final report. Explain material gaps; never describe
+  skipped tests as passed. Do not add redundant tests that mirror implementation
+  or merely assert wording, formatting or other low-impact mechanical edits.
 
 Install them as development tools of the project (for example
 `pip install -e ".[dev]"` or `uv pip install -e ".[dev]"` with
@@ -311,8 +360,10 @@ Confirm that:
 10. Server and scheduler details appear only in batch-submission shell files.
 11. `ruff format` and `ruff check` report nothing for the changed code.
 12. `pyrefly check` reports no errors for the changed code.
-13. `pytest` passes, including library/command architecture checks and relevant
-    regression tests. New core logic has a deterministic behavioral test.
+13. Impact-scoped `pytest` checks pass or valid passing evidence is reused.
+    Include architecture checks when boundaries change, and a final full suite
+    when the breadth/risk requires it. New nontrivial core logic has a useful
+    deterministic behavioral test.
 14. Source modules contain no CLI; public functions accept explicit typed inputs.
     External commands own parser/config/record orchestration and have guards.
 15. Generic code and its documentation do not depend on the current encoder,

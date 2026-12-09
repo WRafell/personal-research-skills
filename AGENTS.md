@@ -19,8 +19,11 @@ required research-code configuration.
 ### Coding style
 
 For implementation, refactoring, or code review, read and follow
-`~/.codex/skills/coding-style/SKILL.md`. Every code change passes `ruff format`, `ruff check`,
-`pyrefly check`, and `pytest` in the project environment.
+`~/.codex/skills/coding-style/SKILL.md`. In the project environment,
+format/lint/type-check affected code and select pytest checks by changed behavior
+and dependency contracts. Reuse valid passing evidence; run a final full suite
+when breadth, risk or CI requires it. Documentation-only edits do not require
+numerical tests. Follow the skill for graph coverage and hidden-state checks.
 
 ### Project scaffold
 
