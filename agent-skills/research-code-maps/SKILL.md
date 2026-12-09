@@ -66,7 +66,7 @@ training.
 
 Maintain a structural overview covering:
 
-- entry points and dispatch;
+- external command entry points, their calls into the reusable library, and dispatch;
 - model and dataset construction;
 - client/server or trainer lifecycle;
 - round, epoch, and minibatch loops;

@@ -29,13 +29,30 @@ reason. MAY = permitted exception when the condition is true.
   file I/O, distributed communication, GPU management, checkpointing, and
   logging. The shell calls the core and owns all side effects. It SHOULD
   contain no scientific logic.
-- A rigid directory structure is not necessary. A module MAY contain both
-  layers when the boundary is clear (pure functions first, `main()` last).
+- Reusable source modules MAY contain pure functions and explicit I/O or training
+  functions, but MUST NOT contain CLI parsing, `main()`, or execution guards.
+  Keep executable orchestration outside the reusable source package.
 - Do not force functional style when it makes simple code more complex. Follow
   the framework convention when it gives a more natural design (for example
   `torch.nn.Module`, `torch.utils.data.Dataset`, Lightning callbacks).
 
 ## Separate Orchestration from Implementation
+
+- The reusable package (normally `src/<package>/`) MUST expose callable functions
+  and classes. It MUST NOT import CLI parsers such as `argparse`, define
+  `parse_arguments()` or CLI `main()`, read `sys.argv`, or contain a
+  `__name__ == "__main__"` guard. Do not hide parsing in decorators or import side
+  effects. Vendored upstream code is excluded when the project marks it unmodified.
+- Put commands in an external orchestration directory, such as
+  `scripts/commands/`. Commands own CLI parsing, config-file loading, overrides,
+  run identities, and result-record orchestration. Reusable loaders may still
+  perform explicit I/O and trainers may own their training/checkpoint lifecycle.
+- Commands MUST translate parser output into named parameters or typed input
+  records before calling the library. Library APIs MUST NOT accept
+  `argparse.Namespace`, parser instances, or arbitrary attribute bags.
+- The library MUST NOT import the external command layer. Update launchers,
+  documented commands, CLI integration tests, and source fingerprints when moving
+  a command. Preserve historical result records and their original invocations.
 
 - Keep entry points and scripts focused on orchestration: parse configuration,
   select components, call implementation code, and handle top-level I/O.
@@ -79,6 +96,23 @@ reason. MAY = permitted exception when the condition is true.
   tested without the class.
 
 ## Keep Research Code Configuration-Driven
+
+- Reusable models, trainers, and metrics MUST be independent of a particular
+  feature encoder, dataset, campaign, or machine unless that dependency is part
+  of the named algorithm's contract. Keep genuine encoder-specific extraction
+  and dataset-specific adapters explicit; do not relabel them as generic.
+- Docstrings and comments MUST describe the actual input and behavior contract.
+  Do not say a generic feature consumer requires CONCH, a dataset, or a campaign
+  merely because the current experiment uses it. Put experiment choices in
+  configs and experiment documentation; retain scientific-reference citations.
+- Pass feature dimensions, group/patient IDs, relevance labels, and other data
+  semantics explicitly. Generic training/splitting code MUST NOT infer patient
+  identity from dataset-specific filename slices. Parse those in a validated
+  dataset adapter. Require encoder projections only in methods that use them.
+- Validate external shapes, finite values, offsets, group alignment, nonempty
+  partitions, and sampling capacity before expensive work, as applicable to the
+  touched boundary. Reject invalid settings clearly rather than silently changing
+  the experiment. Avoid allocating full-size validation copies of large caches.
 
 - Python method implementations expose reusable algorithmic arguments. Name
   arguments for the behavior they control, not for a paper, campaign, dataset,
@@ -218,10 +252,18 @@ asks.
 - Use `# pyrefly: ignore[...]` only temporarily with a clear reason; never leave
   permanent suppressions without justification. Prefer Pyrefly over mypy or
   pyright when both are available.
-- Each executable module has `main()` and ends with
-  `if __name__ == "__main__": main()`; importing a module never starts work.
-  Ruff and Pyrefly do not check this; keep a test that does (the
-  `project-scaffold` template has `tests/test_entry_points.py`).
+- Architecture checks are mandatory alongside format, lint, types, and behavior.
+  Maintain an AST-based test that rejects CLI parsers, `main()`, execution guards,
+  and imports of the command layer in the reusable package. Separately check that
+  external commands have `main()` under a guard. Importing modules never starts
+  work. Use the `project-scaffold` template as the starting point; adapt package
+  paths and vendored exclusions, not the invariant. Ruff/Pyrefly alone do not
+  enforce this boundary.
+- For changes to feature/data interfaces, include a small behavioral test with
+  dimensions or explicit group IDs different from the current campaign. When
+  refactoring training, compare deterministic outputs before and after. Keep
+  existing scientific objectives and results unchanged unless a behavior change
+  is explicitly in scope.
 - When a tool is not installed or cannot run, say so in the reply; do not
   claim a check that was not made.
 
@@ -265,5 +307,9 @@ Confirm that:
 10. Server and scheduler details appear only in batch-submission shell files.
 11. `ruff format` and `ruff check` report nothing for the changed code.
 12. `pyrefly check` reports no errors for the changed code.
-13. `pytest` passes (new core logic has its test); every executable module has
-    the `__main__` guard.
+13. `pytest` passes, including library/command architecture checks and relevant
+    regression tests. New core logic has a deterministic behavioral test.
+14. Source modules contain no CLI; public functions accept explicit typed inputs.
+    External commands own parser/config/record orchestration and have guards.
+15. Generic code and its documentation do not depend on the current encoder,
+    dataset, or campaign. Dataset adapters own ID parsing; configs own choices.

@@ -7,7 +7,9 @@ description: Build and maintain reproducible federated-learning experiments with
 
 Follow the repository's current structure where it is already established. Use
 these contracts when extracting notebook experiments into source modules or
-introducing a reusable FL framework.
+introducing a reusable FL framework. Apply `coding-style` for the mandatory
+library/CLI boundary and feature-, dataset-, and campaign-independent interfaces.
+FL-specific lifecycle guidance does not authorize CLI code inside the library.
 
 ## Preserve the FL Objective
 
@@ -21,8 +23,9 @@ introducing a reusable FL framework.
 
 ## Use a Shared Trainer Lifecycle
 
-Centralize behavior common to all FL methods in a base trainer. Let the base
-trainer own:
+Centralize shared behavior in a reusable trainer or composed lifecycle functions.
+Use an existing base trainer when it fits; do not introduce inheritance only to
+satisfy this skill. The shared lifecycle owns:
 
 - model construction through the project's backbone factory;
 - the communication-round loop;
@@ -31,7 +34,7 @@ trainer own:
 - per-round history;
 - the final results dictionary.
 
-Give method subclasses two narrow hooks:
+Give method implementations two narrow hooks (functions or existing subclass methods):
 
 ```python
 def _local_train(client_set) -> tuple[payload, float, int]:
@@ -41,13 +44,13 @@ def _aggregate(payloads, sizes) -> None:
     """Update the global model and server state in place."""
 ```
 
-Treat `payload` as opaque to the base trainer. Allow each method to return the
+Treat `payload` as opaque to the shared lifecycle. Allow each method to return the
 state it needs, such as a model state dictionary or model-plus-optimizer state.
 
 - Keep the communication-round and client minibatch loops out of the entry
   point.
-- Give subclasses keyword-only method-specific constructor arguments.
-- Forward shared arguments with `super().__init__(**kwargs)`.
+- Pass method-specific controls explicitly with typed, preferably keyword-only arguments.
+- When extending an existing base class, forward shared controls explicitly.
 - Keep server-side optimizer or momentum state on the trainer that owns it.
 
 ## Add an FL Method Consistently
@@ -56,8 +59,8 @@ When introducing a method:
 
 1. Add its canonical lowercase name to the experiment configuration or CLI
    choices.
-2. Implement a subclass of the shared FL base trainer in the source package.
-3. Override the local-training and aggregation hooks.
+2. Implement the method in the source package using the shared lifecycle.
+3. Supply local-training and aggregation hooks through composition or the existing subclass interface.
 4. Add an explicit method-dispatch branch at the orchestration layer.
 5. Pass method-specific hyperparameters by name.
 6. Test local payload construction, sample weighting, global-state updates, and
@@ -66,8 +69,8 @@ When introducing a method:
 
 Method constructors and shared trainer interfaces must be campaign-agnostic.
 Expose each algorithmic decision as an independently settable argument at the
-narrowest owner that implements it: shared lifecycle controls belong on the FL
-base, while optimizer- or method-specific controls belong on that method.
+narrowest owner that implements it: shared lifecycle controls belong on the shared
+lifecycle, while optimizer- or method-specific controls belong on that method.
 Never pass a campaign or arm name into a trainer to select behavior. Compose
 named arms in experiment configuration files from ordinary method arguments.
 
@@ -88,7 +91,8 @@ Do not create a separate `run_<method>` wrapper merely to hide the dispatch.
 
 ## Track Every Experiment
 
-Generate an experiment ID at run start with format `YYMMDD-HHmmss`.
+Use the project's shared run-ID utility and the `experiment-management` record
+contract; its default ID is `YYMMDD-HHmmss-xxxx`. Do not introduce another format.
 
 Write a settings record before training begins. Include:
 
@@ -118,7 +122,7 @@ local/exp_log/experiments.md
 
 ## Standardize Evaluation
 
-Return at least:
+For classification tasks, return at least:
 
 ```python
 {"loss", "acc", "f1", "auc"}
@@ -133,8 +137,9 @@ Return at least:
 - Use final values, not cherry-picked intermediate values, in the experiment
   index unless the field is explicitly labeled as best.
 
-Add engram-specific metrics alongside this common evaluation contract rather
-than replacing it.
+For retrieval or other tasks, use their defined metrics instead of inventing
+classification outputs. Add engram-specific metrics alongside the applicable
+task contract.
 
 ## Protect Randomness and Observational Neutrality
 
@@ -170,7 +175,7 @@ Confirm that:
 
 1. The experiment is accurately described as independent, federated, or
    centrally trained.
-2. The base trainer owns shared lifecycle behavior.
+2. A reusable trainer or composed functions own the shared lifecycle behavior.
 3. The method hooks preserve payload and aggregation semantics.
 4. Client partitioning, sampling, and seeds are recorded.
 5. Aggregation weighting matches the intended algorithm.

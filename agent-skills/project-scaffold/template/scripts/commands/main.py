@@ -2,9 +2,11 @@
 
 import argparse
 import json
+from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
+from __package__.experiment import ExperimentSettings, run
 from __package__.runs import finish_record, new_run_id, start_record
 
 
@@ -15,22 +17,17 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def run(settings: dict) -> dict:
-    """Return the results for the resolved settings. Replace with the experiment."""
-    return {"metrics": {}, "settings_seen": sorted(settings)}
-
-
 def main(argv: list[str] | None = None) -> None:
     arguments = parse_arguments(argv)
-    settings = json.loads(arguments.config.read_text())
+    settings = ExperimentSettings(**json.loads(arguments.config.read_text()))
     run_id = new_run_id(datetime.now())
-    record_path = start_record(arguments.run_root / run_id, run_id, settings)
+    record_path = start_record(arguments.run_root / run_id, run_id, asdict(settings))
     try:
         results = run(settings)
     except Exception as error:
         finish_record(record_path, error=repr(error))
         raise
-    finish_record(record_path, results=results)
+    finish_record(record_path, results=asdict(results))
     print(f"{run_id}: completed")
 
 

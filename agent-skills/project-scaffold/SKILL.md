@@ -1,6 +1,6 @@
 ---
 name: project-scaffold
-description: Create the standard skeleton and Python environment (conda or uv, chosen by the user) of a new research project or repository (src package with main.py and the __main__ guard, configs, tests, scripts, docs with handoff, research notes, run index, pages, digests, .gitignore, pyproject with ruff, pyrefly, and pytest, AGENTS.md and CLAUDE.md) from the template in this skill. Use when the user starts a new project, a new repository, or a new codebase. A new experiment inside an existing project is a config, not a new skeleton (see experiment-management).
+description: Create the standard skeleton and Python environment (conda or uv, chosen by the user) of a new research project or repository (callable src package, external CLI commands and architecture checks, configs, tests, scripts, docs with handoff, research notes, run index, pages, digests, .gitignore, pyproject with ruff, pyrefly, and pytest, AGENTS.md and CLAUDE.md) from the template in this skill. Use when the user starts a new project, a new repository, or a new codebase. A new experiment inside an existing project is a config, not a new skeleton (see experiment-management).
 ---
 
 # Project scaffold
@@ -25,12 +25,17 @@ skeleton inside a project.
     pyproject.toml            installable package; dev extra and settings for ruff, pyrefly, pytest
     src/<package>/
         __init__.py
-        main.py               entry point: main() and the __main__ guard
+        experiment.py         callable experiment implementation; no CLI
         runs.py               run ID and run record helpers
     configs/                  experiment configs (configs/<stage>/<name>.json)
-    scripts/                  batch submission files (allocation lives only here)
+    scripts/
+        __init__.py
+        commands/             external main()/CLI orchestration with guards
+            __init__.py
+            main.py
+        # batch submission files: machine allocation lives only here
     tests/
-        test_entry_points.py  guard check and a smoke run of main
+        test_entry_points.py  library/CLI boundary, command guard, and smoke checks
     docs/
         handoff.md            append-only session log
         experiment_runs.md    append-only run index
@@ -42,22 +47,22 @@ skeleton inside a project.
     poc/                      proofs of concept (made only when needed)
 ```
 
-## Entry points
+## Library and command boundary
 
-- Each executable module has a `main(argv: list[str] | None = None)` function
-  and ends with:
+Follow `coding-style` for the mandatory source/CLI boundary. Source modules expose
+callable functions and typed inputs; they contain no CLI parsing, `main()`, or
+execution guards. External commands live in `scripts/commands/`, call the library,
+and own config loading, run IDs, and records. Each command has `main()` under the
+`__main__` guard. Run from the repository root:
 
-  ```python
-  if __name__ == "__main__":
-      main()
-  ```
+```bash
+python -m scripts.commands.main --config configs/example.json
+```
 
-  Importing a module never starts work. `tests/test_entry_points.py` fails
-  when a module defines `main()` without the guard (ruff and pyrefly do not
-  check this).
-- Run entry points as modules: `python -m <package>.main --config ...`.
-- Keep the core pure (`run(settings) -> results`) and the shell in `main()`
-  (arguments, files, records), as `coding-style` requires.
+The template tests reject CLI code and command-layer imports in the library,
+check guards in external commands, and exercise both the callable function and
+command. Keep these invariants when adapting the scaffold. Include external
+commands in type checking, formatting, linting, and provenance fingerprints.
 
 ## Procedure
 
@@ -123,7 +128,7 @@ skeleton inside a project.
    names), and in the new env (`conda run -n <env name> ...` or
    `.venv/bin/<tool>`, on the workstation or a compute node, not a login node)
    these pass: `ruff format --check .`, `ruff check .`, `pyrefly check`,
-   `pytest`, and `python -m <package>.main --config configs/example.json`.
+   `pytest`, and `python -m scripts.commands.main --config configs/example.json`.
 7. `git init` if the folder is not a repository. Do not commit or push unless
    the user asks.
 8. Append the first handoff entry: what was created, the environment tool, the

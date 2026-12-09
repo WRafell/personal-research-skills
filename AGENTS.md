@@ -17,7 +17,7 @@ For implementation, refactoring, or code review, read and follow
 ### Project scaffold
 
 When starting a new project or repository, create the standard skeleton
-(src package with `main.py` and the `__main__` guard, configs, tests, scripts,
+(callable src package, external CLI commands with guards, configs, tests, scripts,
 docs, `.gitignore`, pyproject) and its conda or uv environment from the template: read and follow
 `~/.codex/skills/project-scaffold/SKILL.md`. A new experiment inside a project is
 a config, not a new skeleton.

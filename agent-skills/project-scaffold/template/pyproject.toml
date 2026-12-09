@@ -21,9 +21,9 @@ src = ["src", "tests"]
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.pyrefly]
-project-includes = ["src", "tests"]
-search-path = ["src"]
+project-includes = ["src", "tests", "scripts/commands"]
+search-path = ["src", "."]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 testpaths = ["tests"]

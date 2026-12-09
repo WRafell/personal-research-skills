@@ -1,10 +1,12 @@
-"""Every module that defines main() runs it only under the __main__ guard."""
+"""Enforce the callable library and external CLI boundary."""
 
 import ast
 import json
 from pathlib import Path
 
-from __package__.main import main
+from scripts.commands.main import main
+
+from __package__.experiment import ExperimentSettings, run
 
 SOURCE = Path(__file__).resolve().parents[1] / "src"
 
@@ -20,14 +22,30 @@ def has_main_guard(tree: ast.Module) -> bool:
     )
 
 
-def test_modules_with_main_have_guard() -> None:
-    missing = []
-    for path in SOURCE.rglob("*.py"):
+def test_library_has_no_cli_entry_points() -> None:
+    for path in (SOURCE / "__package__").rglob("*.py"):
         tree = ast.parse(path.read_text())
-        defines_main = any(isinstance(node, ast.FunctionDef) and node.name == "main" for node in tree.body)
-        if defines_main and not has_main_guard(tree):
-            missing.append(str(path.relative_to(SOURCE)))
-    assert not missing, f"main() without the __main__ guard: {missing}"
+        assert not has_main_guard(tree), path
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+                assert not (node.value.id == "sys" and node.attr == "argv"), path
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                assert node.name not in {"main", "parse_arguments"}, path
+            if isinstance(node, ast.Import):
+                assert all(
+                    alias.name not in {"argparse", "click", "typer", "scripts"}
+                    and not alias.name.startswith("scripts.")
+                    for alias in node.names
+                ), path
+            if isinstance(node, ast.ImportFrom):
+                assert node.module not in {"argparse", "click", "typer"}, path
+                assert not node.module or not (node.module == "scripts" or node.module.startswith("scripts.")), path
+
+
+def test_external_commands_have_main_guards() -> None:
+    for path in (SOURCE.parent / "scripts" / "commands").rglob("*.py"):
+        if path.name != "__init__.py":
+            assert has_main_guard(ast.parse(path.read_text())), path
 
 
 def test_main_writes_a_completed_record(tmp_path: Path) -> None:
@@ -36,3 +54,7 @@ def test_main_writes_a_completed_record(tmp_path: Path) -> None:
     main(["--config", str(config), "--run-root", str(tmp_path / "runs")])
     (record_path,) = (tmp_path / "runs").glob("*/record.json")
     assert json.loads(record_path.read_text())["status"] == "completed"
+
+
+def test_library_is_callable_without_a_parser() -> None:
+    assert run(ExperimentSettings(seed=7)).seed == 7

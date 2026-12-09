@@ -114,7 +114,8 @@ local/experimental_settings/{exp_id}.json
 when the repository has not established another location.
 
 Treat versioned configuration files as the source of experiment composition.
-The entry point should load a config, resolve inheritance/defaults, apply only
+The external command (outside the reusable source package; see `coding-style`)
+should load a config, resolve inheritance/defaults, apply only
 explicit CLI overrides, validate the result, and persist that resolved result.
 Campaign names and arm labels are orchestration metadata; they must not choose
 trainer behavior. Each arm is a normal method plus explicit reusable settings.
