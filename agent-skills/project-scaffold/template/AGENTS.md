@@ -1,7 +1,7 @@
 # Skills
 
 The shared skills are installed at user level (`~/.claude/skills`, `~/.codex/skills`). Follow them with the project values below:
-`coding-style`, `experiment-management`, `proof-of-concept`, `handoff`, `research-notes`, `research-digest`, `html-research-reports`, `scientific-writing`, `cluster-ssh-execution`, `agents-collab`.
+`coding-style`, `karpathy-guidelines`, `experiment-management`, `proof-of-concept`, `handoff`, `research-notes`, `research-digest`, `html-research-reports`, `scientific-writing`, `cluster-ssh-execution`, `agents-collab`.
 
 # Project values for the skills
 

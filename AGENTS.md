@@ -8,6 +8,14 @@ For tasks that use managed servers or Slurm, read and follow
 `~/.codex/skills/cluster-ssh-execution/SKILL.md`. Keep the agent process local;
 perform remote work through one-shot SSH commands and the scheduler.
 
+### Coding judgment (Karpathy guidelines)
+
+For writing, reviewing, or refactoring code, read and follow
+`~/.codex/skills/karpathy-guidelines/SKILL.md` alongside `coding-style`.
+Surface material assumptions, make only necessary changes, and define verifiable
+success criteria. Apply the shared integration rules for routine choices and
+required research-code configuration.
+
 ### Coding style
 
 For implementation, refactoring, or code review, read and follow

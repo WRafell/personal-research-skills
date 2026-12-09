@@ -5,6 +5,10 @@ description: Apply the repository owner's preferred coding conventions when impl
 
 # Coding Style
 
+Apply `karpathy-guidelines` alongside this skill for assumptions, scope control,
+and verifiable success criteria. The architectural and validation requirements
+below remain mandatory.
+
 Follow existing repository conventions first when they are more specific. Apply
 the preferences below to new code and touched code; do not churn unrelated code
 solely to make it conform.
