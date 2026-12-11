@@ -232,6 +232,38 @@ reason. MAY = permitted exception when the condition is true.
 - Keep dispatch visible in the entry point when it expresses the program's
   high-level control flow.
 
+## Separate deterministic data preparation from model execution
+
+When a project reuses datasets across methods, put deterministic preparation in
+an independently callable data layer and explicit preparation entry point.
+Models and trainers consume a versioned prepared-data contract; they must not
+silently parse raw sources, normalize IDs, invent splits, fit vocabularies, or
+rebuild shared caches. Preparation owns canonical IDs and groups, fixed splits,
+text transformations, feature metadata, and full validation. Keep expensive
+preparation outside epoch loops and distributed rank startup.
+
+Persist the preparation settings, relevant code/dependency identity, source and
+output identities, schema, shapes/dtypes/order, and successful validation evidence.
+Treat prepared resources as immutable. Runtime loaders check compatibility and
+cheap mutation/shape/ID guards; changed or missing inputs fail with an explicit
+preparation step, rather than silently rebuilding data. Choose integrity checks
+appropriate to the storage guarantees and explain limits of metadata-only checks.
+
+Reuse preparation and its passing checks when the relevant inputs, data code,
+settings and dependencies are unchanged. A new model or model-only change does
+not invalidate that evidence. Test its consumer contract and scientific behavior;
+revalidate upstream data only for a changed contract, changed data/preparation,
+or concrete evidence of corruption. Track these dependencies separately from
+the whole model-source hash.
+
+Keep algorithm-dependent operations explicit: stochastic patch/subcaption draws,
+augmentations, trainable encoders and checkpoint-specific tokenizers can remain
+runtime adapters. Record their settings and RNG ownership. This exception does
+not move shared deterministic splitting or vocabulary fitting into a trainer.
+For streaming or nonmaterializable data, expose the equivalent documented loader
+contract rather than forcing a full persisted copy. Add a practical architecture
+check against raw preparation leaking into training when the language permits it.
+
 ## Tests and Static Checking (mandatory)
 
 Validation is mandatory, but its scope follows the affected behavior and

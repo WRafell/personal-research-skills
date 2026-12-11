@@ -31,6 +31,17 @@ Record a discovered divergence as a caveat before deciding whether to change the
 code. Do not silently rewrite documentation to make an accidental implementation
 look intentional.
 
+## Map the prepared-data boundary
+
+Show raw sources → deterministic preparation → immutable artifact/validation
+record → runtime loader/sampler → model/trainer → evaluator. Document who owns
+canonical IDs/groups, fixed splits, vocabularies, text recipes, feature metadata,
+and full validation. List the artifact schema, relevant dependency fingerprints,
+invalidation rules, cheap consumer checks, and runtime algorithm-specific adapters.
+Distinguish preparation RNG from training and sampling RNG. State which saved
+validation evidence remains reusable for a model-only change. Update the map and
+boundary checks when adding methods or changing data contracts.
+
 ## Map Stochastic State
 
 Maintain a table of every meaningful RNG source and consumer. For each, record:

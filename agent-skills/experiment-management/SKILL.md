@@ -79,6 +79,21 @@ Before you finish, check each item and say in your reply which checks you did:
 - Record the expected cost (compute, storage) of the plan, and check the free
   space and quota of every output location before a large write.
 
+## Reuse prepared data across methods
+
+Record prepared-data artifact IDs and their validated schema/metadata in every
+training and evaluation run. Data preparation has its own settings, relevant
+source/dependency identity, provenance and validation record; do not couple its
+identity to model/optimizer source hashes. Launch preparation explicitly before
+training, and share immutable artifacts across compatible methods and ranks.
+A trainer must fail on an incompatible or changed artifact rather than rebuild it.
+
+Reuse valid preparation evidence for model-only experiments. Require a new
+preparation record when source data, deterministic transformations, fixed splits,
+vocabulary, relevant dependencies or the data contract change. Keep method-specific
+sampling, augmentations and model tokenization in explicit runtime adapters with
+recorded RNG/settings. See `coding-style` for boundary and test-selection rules.
+
 ## Create an Experiment Identity
 
 - Generate one experiment ID at run start in `YYMMDD-HHmmss-xxxx` — timestamp plus a 4-hex-char random suffix (using the "secret" library).
