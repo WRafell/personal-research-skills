@@ -1,53 +1,64 @@
-# personal-research-skills
+# Research skills library
 
-Shared agent skills for research codebases (Claude Code and Codex).
+A human-led research library for Claude Code and Codex. The [skill index and
+authority rules](AGENTS.md) are shared. Consuming projects supply their own
+paths, environments, schemas, and scientific protocols.
 
-## Install on a computer
+## Approved baseline
 
-```bash
-git clone https://github.com/WRafell/personal-research-skills.git ~/agent-skills
-mkdir -p ~/.claude/skills ~/.codex/skills
-for d in ~/agent-skills/agent-skills/*/; do
-  n=$(basename "$d")
-  ln -sfn "$d" ~/.claude/skills/"$n"
-  ln -sfn "$d" ~/.codex/skills/"$n"
+The 2026-12-15 redesign is the baseline for the ten-skill library. It separates
+research judgment, execution, and reporting, and replaces the retired names
+listed below. All ten skills passed validation and were discovered in both
+clients. These checks establish compatibility. Effectiveness remains to be
+assessed through research use.
+
+## Install
+
+Clone the repository. On Unix, run this from the clone. Use one Codex skill
+root per installation. Current Codex uses `~/.agents/skills`. If your client
+uses the older `~/.codex/skills` layout, use that path instead.
+
+```sh
+repo=$(pwd -P)
+for root in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
+  mkdir -p "$root"
+  for source in "$repo"/agent-skills/*/SKILL.md; do
+    skill=${source%/SKILL.md}
+    target="$root/${skill##*/}"
+    if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+      ln -s "$skill" "$target"
+    fi
+  done
 done
 ```
 
-Then load the skill index (when to use each skill) in every session:
+Keep existing client instructions. For Claude Code, add an import of the clone's
+`CLAUDE.md` to the user or project `CLAUDE.md`. For Codex, link the clone's
+`AGENTS.md` as the user `AGENTS.md` if absent, or merge the index and authority
+rules into your existing instructions. Check any skipped skill names for a
+collision or an old link.
 
-```bash
-grep -qxF '@~/agent-skills/CLAUDE.md' ~/.claude/CLAUDE.md 2>/dev/null \
-  || printf '\n@~/agent-skills/CLAUDE.md\n' >> ~/.claude/CLAUDE.md
-ln -sfn ~/agent-skills/AGENTS.md ~/.codex/AGENTS.md
-```
+For native Windows clients from WSL, copy each skill directory to the matching
+Windows user skill root instead of linking. Refresh those copies on update.
+Copy the index to a Windows-readable location and apply the same client
+instructions there. Claude can import the copied `AGENTS.md` directly.
+Do not overwrite a directory or instruction file owned by another library.
 
-Claude Code imports `CLAUDE.md` from the clone; Codex reads `AGENTS.md` through the link. Without
-this step the skills are installed, but the agents see only their one-line descriptions, not the
-rules for when to use them (for example, read the handoff log before work).
+## Migrate an existing installation
 
-Update with `git -C ~/agent-skills pull`. The links make each skill and the index available in every
-repository.
+| Retired name | Use instead |
+|---|---|
+| `coding-style`, `karpathy-guidelines`, `proof-of-concept`, `research-code-maps` | `research-engineering` |
+| `research-notes`, `research-digest`, `html-research-reports` | `research-reporting` |
+| `writing-skill` / `asd-ste100` | `scientific-writing` with an explicit ASD-STE100 request |
 
-### Windows (Claude Code and Codex on Windows, from WSL)
+After updating, check both clients' skill roots and project instruction files.
+Remove obsolete links **only if they point into this library**. Move confirmed
+old copies outside every skill root before installing their replacements.
+If moving from `~/.codex/skills` to `~/.agents/skills`, also remove this
+library’s links for retained names from the old root to avoid duplicates.
+Replace old skill names in project instructions. Keep custom skills and
+existing research artifacts. Restart the clients and confirm each new name
+appears once. The copy procedure also applies on Windows.
 
-Windows programs cannot follow WSL links, so copy the skills. Run again after each `git pull`:
-
-```bash
-W=/mnt/c/Users/<user>
-for d in ~/agent-skills/agent-skills/*/; do
-  n=$(basename "$d")
-  rsync -a --delete "$d" "$W/.claude/skills/$n/"
-  rsync -a --delete "$d" "$W/.codex/skills/$n/"
-done
-cp ~/agent-skills/CLAUDE.md "$W/.claude/agent-skills-index.md"
-cp ~/agent-skills/AGENTS.md "$W/.codex/AGENTS.md"
-```
-
-The loop replaces only the folders of these skills; other skills (for example Codex `.system`) stay.
-Once, add the line `@~/.claude/agent-skills-index.md` to `$W/.claude/CLAUDE.md`.
-
-## Use in a project
-
-Each project gives its own values (paths, time zone, clusters, environments) in its `AGENTS.md` or
-`CLAUDE.md`. Project rules take precedence over these shared skills. See `AGENTS.md` for the skill index.
+Client references: [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) and [Claude Code imports](https://code.claude.com/docs/en/memory#import-additional-files).

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Engineering"
+  short_description: "Build and verify research software"
+  default_prompt: "Use $research-engineering to implement, prototype, map, or verify a research code change."

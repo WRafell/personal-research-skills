@@ -1,35 +1,20 @@
 ---
 name: handoff
-description: Keep an append-only handoff log so that the next agent session can continue the work. Read it at the start of a session; append one entry before the end of a session that changed code, data, jobs, or plans.
+description: Resume research work from an append-only log and record decisions, unfinished work, verified state, and project check-ins.
 ---
 
 # Handoff
 
-The handoff log is `docs/handoff.md` unless the project instructions name a
-different file. The project instructions also give the time zone (default:
-the local time of the workstation).
+Read the latest entries in `docs/handoff.md` or the project log before work.
+Verify stale job or artifact state before relying on it.
 
-## At the start of a session
+When work changes code, data, jobs, or plans, append a paragraph using project
+time, `[YYYYMMDD-HH:mm:ss] - **Status.** ...`. Record the change, evidence
+locations, checks, and open decision or next action. Correct past entries by
+appending. Put scientific findings in `research-reporting` and link rather than
+copy them.
 
-- Read the last entries of the handoff log before other work. Treat job states
-  in old entries as possibly out of date; check them on the cluster.
-
-## At the end of a session (or after a large step)
-
-- Append one entry when the session changed code, data, jobs, or plans.
-- Never edit or delete an earlier entry. To correct an entry, append a new
-  entry that names the correction.
-- Format: one paragraph, `[YYYYMMDD-HH:mm:ss] - {paragraph}`. Get the time with
-  `date +%Y%m%d-%H:%M:%S`.
-- Start with a bold one-line status (for example `**Copy is complete.**`).
-- Record the facts that a future agent needs: what changed (files, functions),
-  where (paths, hosts, snapshots, job IDs, run IDs), the current status
-  (running, complete, failed, and why), the checks done, and the open items.
-- Do not use shell substitution in text that contains backticks; write the
-  entry with a quoted heredoc or a script.
-
-## Relation to other records
-
-- Results go to the dated research notes (`research-notes`) and the reports
-  (`experiment-management`). The handoff entry links to them; it does not repeat
-  the full results.
+For project check-ins, distinguish deliverables from progress toward the
+research objective. Give each check-in a question or decision. Diagnose a
+blocker before proposing an adjustment. Name the owner and follow-up where
+known. [Noy, worksheets 1.2, 7.1–7.2, 8.1–8.4](https://www.shirinoy.com/_files/ugd/096486_0975c66c1d8d4057b3bced157ac4f172.pdf)
