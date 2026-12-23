@@ -20,7 +20,10 @@ monitor on a login host.
    a fixed resource request. For an unfixed request verify QoS and limits with
    `sacctmgr show qos` and inspect capacity with `sinfo` or `squeue`. A limit
    conflict needs a decision before changing resources.
-4. Submit authorized work through the existing launcher. Record job ID, source
+4. Name every Slurm job `<project folder>-<random number>`, for example
+   `my-project-48213`, with the folder name unabbreviated. Draw a new number
+   for each submission. Put the stage or variant in run arguments or output paths.
+   Submit authorized work through the existing launcher. Record job ID, source
    identity, configuration, and output path. Use one-shot `squeue` or `sacct`
    checks. Report blocked jobs without mutating them outside authorization.
 5. Retrieve results non-destructively and use `experiment-management` to
