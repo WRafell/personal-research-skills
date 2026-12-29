@@ -30,6 +30,7 @@ Read the named skill from the repository or the client's installed skills.
 | `project-scaffold` | Creating a new Python research project and its environment |
 | `cluster-ssh-execution` | Using configured SSH hosts and Slurm while the agent remains local |
 | `agents-collab` | Authorized independent Claude Code or Codex review |
+| `grilling` | Questioning the researcher in rounds to stress-test a plan, position, or decision, on request |
 | `handoff` | Resuming work, recording session state, and reviewing project progress |
 
 Read the project's handoff before changing it. Use the consuming project's paths,

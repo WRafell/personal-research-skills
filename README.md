@@ -12,6 +12,10 @@ listed below. All ten skills passed validation and were discovered in both
 clients. These checks establish compatibility. Effectiveness remains to be
 assessed through research use.
 
+`grilling` was added on 2026-12-29 as an eleventh skill. It is a copy of
+Matt Pocock's MIT-licensed skill, in the ystack version. See its
+[notice](agent-skills/grilling/NOTICE.md).
+
 ## Install
 
 Clone the repository. On Unix, run this from the clone. Use one Codex skill
